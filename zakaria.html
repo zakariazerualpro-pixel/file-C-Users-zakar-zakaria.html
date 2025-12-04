@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crème de Soin Premium - Zakaria Shop</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <link href="zakaria.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="logo">🧴 Zakaria Shop</div>
+        <nav>
+            <a href="#hero">Accueil</a>
+            <a href="#benefits">Avantages</a>
+            <a href="#ingredients">Ingrédients</a>
+            <a href="#cart" id="cart-count">(0)</a>
+        </nav>
+    </header>
+
+    <section id="hero" class="hero">
+        <div class="hero-text">
+            <h1>Hydratation 24h <span class="highlight">pour peaux sensibles</span></h1>
+            <p>Apaise, protège et illumine au quotidien. Texture légère qui pénètre rapidement.</p>
+            <div class="price">24,90 €</div>
+            <button class="btn btn-primary add-to-cart" data-price="24.90" data-name="Crème Hydratante Bio">
+                Ajouter au panier
+            </button>
+            <div class="trust-badges">
+                ✅ Livraison gratuite dès 40€ • ✅ 30 jours satisfait • ✅ Fabriqué en France
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://via.placeholder.com/500x600/ffe4e1/8b4513?text=Crème+de+Soin+Premium" alt="Crème de soin">
+        </div>
+    </section>
+
+    <section id="benefits" class="benefits">
+        <h2>Pourquoi choisir notre crème ?</h2>
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <div class="icon">⚡</div>
+                <h3>Absorption instantanée</h3>
+                <p>Texture légère qui pénètre rapidement pour une peau souple toute la journée.</p>
+            </div>
+            <div class="benefit-card">
+                <div class="icon">🛡️</div>
+                <h3>Peaux sensibles</h3>
+                <p>Calme les tiraillements et rougeurs des peaux les plus sensibles.</p>
+            </div>
+            <div class="benefit-card">
+                <div class="icon">🌿</div>
+                <h3>100% naturel</h3>
+                <p>Hydratant naturel et apaisant sans obstruer les pores.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="ingredients" class="ingredients">
+        <h2>Ingrédients actifs</h2>
+        <div class="ingredients-grid">
+            <div class="ingredient-item">
+                <div class="ingredient-icon">💧</div>
+                <h3>Acide hyaluronique</h3>
+                <p>Retient l'hydratation dans les couches profondes de l'épiderme</p>
+            </div>
+            <div class="ingredient-item">
+                <div class="ingredient-icon">🌸</div>
+                <h3>Eau de rose</h3>
+                <p>Apaise et illumine le teint dès la première application</p>
+            </div>
+            <div class="ingredient-item">
+                <div class="ingredient-icon">🍃</div>
+                <h3>Beurre de karité</h3>
+                <p>Nourrit et renforce la barrière cutanée protectrice</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANIER MODAL -->
+    <div id="cart-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Votre panier</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="cart-items"></div>
+            <div class="cart-total">
+                <strong>Total: <span id="cart-total">0€</span></strong>
+            </div>
+            <button id="checkout-button" class="btn btn-success">Passer à la caisse</button>
+        </div>
+    </div>
+
+    <!-- FORMULAIRE PAIEMENT STRIPE -->
+    <div id="payment-modal" class="modal hidden">
+        <div class="modal-content payment-modal">
+            <div class="modal-header">
+                <h2>Paiement sécurisé</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="payment-form">
+                <div id="payment-element">
+                    <!-- Stripe Elements s'injecte ici -->
+                </div>
+                <div id="payment-errors" role="alert"></div>
+                <button id="submit-button" type="submit">
+                    <span id="button-text">Payer maintenant</span>
+                    <div id="spinner" class="spinner hidden"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <section class="cta-section">
+        <h2>Commandez dès maintenant</h2>
+        <p>Découvrez une peau douce et lumineuse dès le premier usage</p>
+        <button class="btn btn-primary add-to-cart" data-price="24.90" data-name="Crème Hydratante Bio">
+            Ajouter au panier - 24,90 €
+        </button>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Zakaria Shop. Tous droits réservés. | <a href="#">Mentions légales</a></p>
+    </footer>
+
+    <script>
+        // PANIER LOCAL
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = `(${count})`;
+        }
+
+        function addToCart(name, price) {
+            const existing = cart.find(item => item.name === name);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ name, price: parseFloat(price), quantity: 1 });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', () => {
+                addToCart(btn.dataset.name, btn.dataset.price);
+                btn.textContent = 'Ajouté !';
+                setTimeout(() => btn.textContent = 'Ajouter au panier', 2000);
+            });
+        });
+
+        // MODAL PANIER
+        document.getElementById('cart-count').addEventListener('click', (e) => {
+            e.preventDefault();
+            showCart();
+        });
+
+        function showCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p>Votre panier est vide</p>';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <span>${item.name} x${item.quantity}</span>
+                        <span>${(item.price * item.quantity).toFixed(2)}€</span>
+                    </div>
+                `).join('');
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `${total.toFixed(2)}€`;
+            
+            document.getElementById('cart-modal').classList.remove('hidden');
+        }
+
+        // STRIPE PAIEMENT
+        const stripe = Stripe('pk_test_51...VotreClePublique'); // Remplacez par votre clé
+
+        document.getElementById('checkout-button').addEventListener('click', async () => {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const response = await fetch('/create-payment-intent', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: Math.round(total * 100) })
+            });
+            const { clientSecret } = await response.json();
+            
+            document.getElementById('cart-modal').classList.add('hidden');
+            document.getElementById('payment-modal').classList.remove('hidden');
+            
+            const elements = stripe.elements({ clientSecret });
+            const paymentElement = elements.create('payment');
+            paymentElement.mount('#payment-element');
+        });
+
+        updateCartCount();
+    </script>
+</body>
+</html>
